@@ -1,6 +1,13 @@
 # Current status
 
-Updated: 2026-11-24 · Public development version: `0.2.0.dev1`
+Updated: 2026-12-13 · Public development version: `0.2.0.dev1`
+
+## JSP-000158 eight-label 5/21 construction formalized in Lean 4 (2026-12-09 – 2026-12-13)
+
+- **Digit-carry transfer & square-energy reduction (`MirrorDigitTransfer.lean`, `DigitSquareEnergy.lean`)**: For every odd radix, ABBA / ABAB / AABB / triple-repeat label patterns lift digit-wise to integer midpoint identities; the digit square-sum second difference `2‖h‖² > 0` forces every at-most-two-colored nontrivial 4-AP in `[0, p^D)` to be strict ABBA, which the existing finite-field separator then rules out (`two_colors_force_mirror`, `interval_three_colors`, `comb_interval_three_colors`).
+- **Explicit palette (`DigitPalette.lean`)**: `interval_palette` / `comb_interval_palette` encode the combined coloring into `Fin C`, `C = 8^D (1 + D (p-1)^2) p^R` (`D = 42m+4`, `R = 10m+1` for the comb family), preserving the at-least-three-colors property.
+- **Kummer extensions for p ≡ 1 (mod 30) (`PrimeResidues`, `PolynomialRootCount`, `KummerAlgebra`, `KummerFrobenius`, `FinFieldInstances`, `PrimeProgression`)**: `comb_palette_of_prime` needs only primality of `p = 30n+1` (cubic/quintic cyclic extensions via `X^3 - g`, `X^5 - g` with Frobenius fixed-field proofs); `comb_palette_31` is a kernel-checked concrete instance; `unbounded_primes` proves infinitely many such primes via a cyclotomic argument.
+- **Asymptotics (`DigitAsymptotic.lean`, `FinFieldInstances.lean`)**: `h_pow_le_of_primes` proves `h(N)^(21t) ≤ N^(5t+21)` for all `t > 0` and `N ≥ threshold(x₀, t)`, assuming only that every `[x, 2x]` (`x ≥ x₀`) contains a prime `≡ 1 (mod 30)`. All new modules are zero-`sorry`, zero-Mathlib, no `native_decide`; `#print axioms` lists only `propext`, `Classical.choice`, `Quot.sound`. The unconditional `5/21` integer bound remains a candidate pending that prime-distribution input.
 
 ## Next-Gen AI4Math Harness Upgrades & Audit Fixes (2026-11-24)
 
