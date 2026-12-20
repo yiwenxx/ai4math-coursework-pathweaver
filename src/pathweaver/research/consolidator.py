@@ -656,10 +656,17 @@ class MemoryConsolidator:
         llm_admitted: dict[str, Any] = {"lessons": [], "hypotheses": [], "routes": [], "obstructed_regimes": [], "used_llm": False}
         if self._has_llm_budget():
             try:
-                response = await self.gateway.generate(
-                    CONSOLIDATOR_SYSTEM_PROMPT,
-                    [{"role": "user", "content": digest_prompt}],
-                )
+                try:
+                    response = await self.gateway.generate(
+                        CONSOLIDATOR_SYSTEM_PROMPT,
+                        [{"role": "user", "content": digest_prompt}],
+                        role="archival",
+                    )
+                except TypeError:
+                    response = await self.gateway.generate(
+                        CONSOLIDATOR_SYSTEM_PROMPT,
+                        [{"role": "user", "content": digest_prompt}],
+                    )
                 llm_text = getattr(response, "text", str(response))
                 parsed = _extract_json_object(llm_text)
                 if parsed is not None:

@@ -2,6 +2,7 @@
 import argparse
 
 from pathweaver import __version__
+from pathweaver.research.autonomous.cli import add_research_parser, run_research_command
 from pathweaver.research.claims_cli import add_claims_parser, run_claims_command
 from pathweaver.research.lean_cli import add_lean_parser, run_lean_command
 from pathweaver.tasks import describe_tasks
@@ -27,6 +28,7 @@ def main() -> None:
     add_jsp158_parser(sub)
     add_claims_parser(sub)
     add_lean_parser(sub)
+    add_research_parser(sub)
     if add_discovery_parsers is not None:
         add_discovery_parsers(sub)
     args = parser.parse_args()
@@ -39,6 +41,7 @@ def main() -> None:
         "jsp158": run_jsp158_command,
         "claims": run_claims_command,
         "lean": run_lean_command,
+        "research": run_research_command,
     }
     handler = dispatch.get(args.command)
     if handler is not None:
@@ -47,6 +50,6 @@ def main() -> None:
     if args.command == "info":
         print(f"PathWeaver {__version__}: streamlined verifiable AI4Math core")
         print("Tasks: eda (primal-dual/Hall finite_optimal certificates), wvc (transfer pack + exact solver), jsp158 (4-AP verifier + PatternBoost + ff_probe + q=121 certificate), lean_proof (warm Lean 4 LSP + Apollo repair + premise retrieval).")
-        print("Core: MAP-Elites exact integer-tuple + Pareto ordering, ddmin & active adversarial selector, LRAT/VIPR/Nullstellensatz certificate hub, causal epistemic memory, ClaimLedger/Blueprint, and metamorphic + sealed validation gates.")
+        print("Core: MAP-Elites exact integer-tuple + Pareto ordering, ddmin & active adversarial selector, LRAT/VIPR/Nullstellensatz certificate hub, causal epistemic memory, ClaimLedger/Blueprint, autonomous dual-stage research loop (7-type log, 4-tier L0-L3 verification funnel, 3-slot router, math stagnation pivot), and metamorphic + sealed validation gates.")
         return
     print(describe_tasks(as_json=args.json))
