@@ -1,5 +1,41 @@
 # JSP-000158：研究进展与候选证明
 
+[三种互补配对的能量恒等式](COMPANION-ENERGY.zh-CN.md)把全体色类的约束放入同一加权图，见 [CompanionEnergy](../../formal/PathWeaverFormal/CompanionEnergy.lean)。[固定窗口的矩下界](FIXED-WINDOW.zh-CN.md)用对称差消去改进增密二择一，其中的代数步骤见 [SymmetricDeletion](../../formal/PathWeaverFormal/Roth/SymmetricDeletion.lean)。[大矩与谱质量分离](LARGE-MOMENT-EXAMPLE.zh-CN.md)给出允许三项数列时的限制。
+
+[不同长度共用分桶](COMMON-SPAN.zh-CN.md)把二重提升推广到跨度随区间长度增长的情形。以上均未闭合四项问题的增长阶，实数推导待独立审阅。
+
+[图上游走和相邻矩](WALK-MOMENTS.zh-CN.md)给出有限和 $R_N$，对 $N\ge4$ 有 $0<R_N-h(N)\le(\ln N+1/2)/N<1/2$。已写出中文推导，未做 Lean 形式化。公式的求值仍涉及大量图，尚未确定通常意义下的增长阶。交接入口为 [HANDOFF.md](../../HANDOFF.md)。
+
+[加权零和子列和局部增密](WEIGHTED-BRIDGE.zh-CN.md)证明了低秩增密与自相关矩连续快速增长之间的二择一结论。未排除快速增长情形，无条件下界仍为下文的四次根界。
+
+[用二重提升使求和与分块相容](LIFTED-CHECKS.zh-CN.md)给出纸笔上界 $\log h(N)\ll(\log N)^{2/3}(\log\log N)^{5/3}$。图上使用固定度数的顶点线性组合，使每次检查的块数具有绝对常数上界。尚未形式化。
+
+[圆周折叠](FOLDED-CHECKS.zh-CN.md)给出纸笔上界 $\log h(N)\ll(\log N)^{2/3}(\log\log N)^2(\log\log\log N)^{1/3}$。[分开抽查](BALANCED-CHECKS.zh-CN.md)第 6 节说明 [Balanced.logarithmic](../../formal/PathWeaverFormal/Alternating/Balanced/Main.lean) 所用的较弱整数版本，两个迭代对数的幂次分别为 $3,2/3$。显式增长阶仍未知。
+
+[四点采样的矩阵体积](VOLUME.zh-CN.md)给出独立极值函数刻画 $F(N)\le h(N)\le F(N)+16$。连续谱版本为纸笔论证。另一整数最小秩版本 $R(N)\le h(N)\le R(N)+64$ 见 [Volume.sandwich](../../formal/PathWeaverFormal/Volume/Main.lean)。两者都与 $h$ 渐近等价，初等增长阶仍未知。
+
+[变阶筛选与倍频计数](ROTH-REFINE.zh-CN.md)给出 $\log h(N)\ge c(\log N/\log\log N)^{1/4}$，也适用于一般三项等差数列自由集。见 [Harmonics.lower 及 Harmonics.three_free](../../formal/PathWeaverFormal/Roth/Harmonics/Main.lean)。[逐轮平移](../../formal/PathWeaverFormal/Roth/Refine/Main.lean)的早期版本在分母中另有一个 $\log\log\log N$ 因子。
+
+此前的[联合能量记录和混合张量矩](ROTH-CLUSTER.zh-CN.md)给出 $\log h(N)\ge c(\log N/(\log\log N)^2)^{1/4}$，也适用于一般三项等差数列自由集。见 [Cluster.lower 及 Cluster.three_free](../../formal/PathWeaverFormal/Roth/Cluster/Main.lean)。这里与下文的实数渐近式均由已验证的整数结论推导，手稿待独立审阅。
+
+此前的[能量极值](ROTH-ENVELOPE.zh-CN.md)、[保留交叉能量的迭代平滑](ROTH-RESTART.zh-CN.md)和[倍增谱矩](ROTH-POWER.zh-CN.md)给出 $\log h(N)\ge(\log N)^{1/5}\exp(c\sqrt{\log\log N})$，整数下界已在本地 [Lean](../../formal/PathWeaverFormal/Roth/Restart/Main.lean) 中无条件验证。[配对解码](PAIRED-SELECTORS.zh-CN.md)改进了[带权筛选](RESERVOIR.zh-CN.md)的包含型查询下界，固定两层为 $g^{1/5-o(1)}$，可变层且 $r\le m/4$ 时为 $m^{1/3-o(1)}$。这些只约束选择器。另见[包含型选择器下界及独立输入的查询与描述联合代价 Θ(√m)](SELECTOR-LOWER.zh-CN.md)。
+
+[稀疏求和和局部检查](CHECKS.zh-CN.md)给出 $\log h(N)\ll(\log N)^{2/3}(\log\log N)^9$，见 [Checks.logarithmic](../../formal/PathWeaverFormal/Alternating/Checks/Main.lean)。
+
+此前的[整数多项式投影和分组抽样](BATCHES.zh-CN.md)给出 $\log h(N)\le(\log N)^{2/3}\exp(O((\log\log N)^{1/3}(\log\log\log N)^{2/3}))$。见 [Batches.logarithmic](../../formal/PathWeaverFormal/Alternating/Batches/Main.lean)。
+
+[循环数位的进位容错下界](PARITY-FIBERS.zh-CN.md)给出独立模 $4m$ 坐标上的 $k^{121}\ge 2^n$，允许交替同色的循环数列在 $n/4096$ 个坐标上违反整数等差关系。它只限制此类标签。见 [ParityFiber.carry_barrier](../../formal/PathWeaverFormal/ParityFiber/Carry.lean)。
+
+此前的[沿完整路径抽样](ROUTES.zh-CN.md)给出 $\log h(N)\le(\log N)^{2/3}\exp(O(\sqrt{\log\log N}))$。见 [Routes.logarithmic](../../formal/PathWeaverFormal/Alternating/RouteMain.lean)。
+
+[逐层换进制的上界](CASCADE.zh-CN.md)给出 $\log h(N)\le(\log N)^{2/3}\exp(O(\sqrt{\log\log N\cdot\log\log\log N}))$。见 [Cascade.logarithmic](../../formal/PathWeaverFormal/Alternating/CascadeMain.lean)。
+
+[交替使用内外端点的上界](ALTERNATING.zh-CN.md)给出 $\log h(N)\le(\log N)^{7/10}\exp(O((\log\log\log N)^2))$。[Lean](../../formal/PathWeaverFormal/Alternating/Main.lean) 无条件验证了对应的整数不等式。
+
+[整数格薄球壳上界及分组阈值](THIN-SHELL.zh-CN.md)已在本地 Lean 中无条件验证，给出 $\log h(N)=O((\log N)^{3/4}(\log\log N)^{1/4})$。另见[分块选择证明](GAMMA.zh-CN.md)和[多尺度取余构造](MULTISCALE.zh-CN.md)。精细增长阶仍有差距。
+
+[2026-12-19 补记 · 显式误差、极限存在性与受限模型下界](EXPONENT.zh-CN.md)（此前的有限不等式与受限模型下界）。
+
 **更新于 2026-11-23 · 四项等差数列至少三色 · 对应 Erdős 问题 160**
 
 [耦合置换与非多项式刚性新稿](NONSEPARABLE-AND-NONPOLYNOMIAL-OBSTRUCTIONS.zh-CN.md) · [Frobenius 障碍完整稿](FROBENIUS-OBSTRUCTIONS.zh-CN.md) · [原定量细化稿](NOTE.zh-CN.md) · [审阅与查新状态](REVIEW.md) · [有限构造数据](finite-colorings.json) · [引用](CITATION.md)

@@ -4,7 +4,7 @@ namespace PathWeaverFormal.PrimeProgression
 open Lean.Grind PrimeResidues FinFieldInstances KummerAlgebra
 attribute [local instance] Semiring.natCast
 
-private theorem prime_factor (a : Nat) (ha : 1<a) : ∃ p, IsPrime p ∧ p ∣ a := by
+theorem prime_factor (a : Nat) (ha : 1<a) : ∃ p, IsPrime p ∧ p ∣ a := by
   classical
   induction a using Nat.strongRecOn with
   | ind a ih =>
@@ -42,22 +42,14 @@ private theorem divides_factorial {p n : Nat} (hp : 0<p) (hn : p≤n) : p ∣ fa
     · exact Nat.dvd_mul_left_of_dvd (ih (by omega)) _
 
 /-- Φ₁₅(1+y), in Horner form with positive integer coefficients. -/
-private def cyclotomicValue (y : Nat) := 1+y*(4+y*(14+y*(28+y*(39+y*(36+y*(21+y*(7+y)))))))
+def cyclotomicValue (y : Nat) := 1+y*(4+y*(14+y*(28+y*(39+y*(36+y*(21+y*(7+y)))))))
 
 private theorem shift {A : Type} [CommRing A] (z : A) :
     (z+1)^8-(z+1)^7+(z+1)^5-(z+1)^4+(z+1)^3-(z+1)+1 =
       1+z*(4+z*(14+z*(28+z*(39+z*(36+z*(21+z*(7+z))))))) := by grind only
 
-/-- Euclid's argument with Φ₁₅(1+(M+5)!) produces arbitrarily large primes 1 mod 30. -/
-theorem unbounded_primes (M : Nat) : ∃ n, M < 30*n+1 ∧ IsPrime (30*n+1) := by
-  let y := factorial (M+5)
-  have yPos := factorial_pos (M+5)
-  have value : 1 < cyclotomicValue y := by
-    have : 0 < y*(4+y*(14+y*(28+y*(39+y*(36+y*(21+y*(7+y))))))) :=
-      Nat.mul_pos yPos (by omega)
-    unfold cyclotomicValue
-    omega
-  obtain ⟨p,prime,div⟩ := prime_factor _ value
+theorem cyclotomic_prime {p y : Nat} (prime : IsPrime p)
+    (div : p ∣ cyclotomicValue y) (large : 5 < p) : 30*((p-1)/30)+1=p := by
   letI : NeZero p := ⟨by have := prime.1; omega⟩
   letI := PrimeResidues.field prime
   let z : Fin p := (y : Fin p)
@@ -65,14 +57,6 @@ theorem unbounded_primes (M : Nat) : ∃ n, M < 30*n+1 ∧ IsPrime (30*n+1) := b
   have root := (IsCharP.natCast_eq_zero_iff (α := Fin p) p _).mpr (Nat.mod_eq_zero_of_dvd div)
   simp only [cyclotomicValue, Semiring.natCast_add, Semiring.natCast_mul] at root
   change 1+z*(4+z*(14+z*(28+z*(39+z*(36+z*(21+z*(7+z))))))) = 0 at root
-  have large : M+5 < p := by
-    apply Classical.byContradiction
-    intro h
-    have d : p ∣ y := divides_factorial (by have := prime.1; omega) (by omega)
-    have zero := (IsCharP.natCast_eq_zero_iff (α := Fin p) p y).mpr (Nat.mod_eq_zero_of_dvd d)
-    change z = 0 at zero
-    rw [zero, Semiring.zero_mul, AddCommMonoid.add_zero] at root
-    exact Field.zero_ne_one root.symm
   have phi : x^8-x^7+x^5-x^4+x^3-x+1 = 0 := (shift z).trans root
   have three : (x^5)^2+x^5+1=0 := calc
     _ = (x^8-x^7+x^5-x^4+x^3-x+1)*(x^2+x+1) := by grind only
@@ -107,7 +91,27 @@ theorem unbounded_primes (M : Nat) : ∃ n, M < 30*n+1 ∧ IsPrime (30*n+1) := b
   have odd : p%2 ≠ 0 := by
     intro even
     rcases prime.2 2 (Nat.dvd_of_mod_eq_zero even) with h|h <;> omega
-  have eq : 30*((p-1)/30)+1=p := by omega
+  omega
+
+/-- Euclid's argument with Φ₁₅(1+(M+5)!) produces arbitrarily large primes 1 mod 30. -/
+theorem unbounded_primes (M : Nat) : ∃ n, M < 30*n+1 ∧ IsPrime (30*n+1) := by
+  let y := factorial (M+5)
+  have yPos := factorial_pos (M+5)
+  have value : 1 < cyclotomicValue y := by
+    have : 0 < y*(4+y*(14+y*(28+y*(39+y*(36+y*(21+y*(7+y))))))) :=
+      Nat.mul_pos yPos (by omega)
+    unfold cyclotomicValue
+    omega
+  obtain ⟨p,prime,div⟩ := prime_factor _ value
+  have large : M+5 < p := by
+    apply Classical.byContradiction
+    intro h
+    have d : p ∣ y := divides_factorial (by have := prime.1; omega) (by omega)
+    have one := (Nat.dvd_add_iff_left (Nat.dvd_mul_right_of_dvd d _)).mpr (show p ∣ 1 + y * _ from div)
+    have := Nat.le_of_dvd (by decide : 0 < 1) one
+    have := prime.1
+    omega
+  have eq := cyclotomic_prime prime div (by omega)
   refine ⟨(p-1)/30, by omega, ?_⟩
   rw [eq]
   exact prime

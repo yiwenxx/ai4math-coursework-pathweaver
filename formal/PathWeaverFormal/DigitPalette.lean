@@ -8,13 +8,13 @@ open Lean.Grind DigitSquareEnergy QuinticIterationEndToEnd Jsp158
 /-- The single-root comb palette in the eight-label proposition. -/
 def budget (p D R : Nat) := 8^D * (1 + D*(p-1)^2) * p^R
 
-private def join {A B : Nat} (hi : Fin A) (lo : Fin B) : Fin (A*B) :=
+def join {A B : Nat} (hi : Fin A) (lo : Fin B) : Fin (A*B) :=
   ⟨lo.val + hi.val*B, calc
     _ < B + hi.val*B := Nat.add_lt_add_right lo.isLt _
     _ = (hi.val+1)*B := by rw [Nat.succ_mul, Nat.add_comm]
     _ ≤ A*B := Nat.mul_le_mul_right B hi.isLt⟩
 
-private theorem join_inj {A B : Nat} {h h' : Fin A} {l l' : Fin B}
+theorem join_inj {A B : Nat} {h h' : Fin A} {l l' : Fin B}
     (eq : join h l = join h' l') : h = h' ∧ l = l' := by
   have pos := Nat.zero_lt_of_lt l.isLt
   have low := congrArg (fun x : Fin (A*B) => x.val % B) eq
@@ -27,11 +27,11 @@ private theorem join_inj {A B : Nat} {h h' : Fin A} {l l' : Fin B}
     simpa [join, Nat.mod_eq_of_lt l.isLt, Nat.mod_eq_of_lt l'.isLt] using low
 
 /-- Pack a fixed-width word least significant coordinate first, including the empty word. -/
-private def word {b : Nat} : (n : Nat) → (Fin n → Fin b) → Fin (b^n)
+def word {b : Nat} : (n : Nat) → (Fin n → Fin b) → Fin (b^n)
   | 0, _ => ⟨0, by simp⟩
   | n+1, v => Fin.cast (Nat.pow_succ b n).symm (join (word n (fun i => v i.succ)) (v 0))
 
-private theorem word_inj {b : Nat} (n : Nat) {u v : Fin n → Fin b}
+theorem word_inj {b : Nat} (n : Nat) {u v : Fin n → Fin b}
     (eq : word n u = word n v) : u = v := by
   induction n with
   | zero => funext i; exact Fin.elim0 i
@@ -125,6 +125,54 @@ private theorem valid_encoding {k : Type} {p D R N : Nat} (hp : 0 < p)
   apply three_of_reflects (raw := color p D aux)
     (fun x y h => (encodedColor_eq_iff (D := D) hp faithful aux x y).mp (Fin.ext h))
   exact ok a (a+s) (a+2*s) (a+3*s) (by omega) (by omega) (by omega) (by omega)
+
+/-- It suffices to separate mirrors whose digit vectors form an integer AP. -/
+theorem of_affine_mirror_free {p D N r : Nat} (odd : p%2=1) (size : N≤p^D)
+    (aux : Nat → Fin r)
+    (free : ∀ a s, 0<s → a+3*s<N →
+      (∀ j, j<D →
+        MirrorDigitTransfer.digit p j a + MirrorDigitTransfer.digit p j (a+2*s) =
+          2*MirrorDigitTransfer.digit p j (a+s) ∧
+        MirrorDigitTransfer.digit p j (a+s) + MirrorDigitTransfer.digit p j (a+3*s) =
+          2*MirrorDigitTransfer.digit p j (a+2*s)) →
+      aux a = aux (a+3*s) → aux (a+s) ≠ aux (a+2*s)) :
+    ∃ paint : Nat → Fin (8^D * (1+D*(p-1)^2) * r), ValidOn N paint := by
+  have hp : 0<p := by omega
+  let base := encodedColor (D := D) hp id (fun _ => fun i : Fin 0 => Fin.elim0 i)
+  let paint x := join (base x) (aux x)
+  have reflect (x y : Nat) (eq : (paint x).val = (paint y).val) :
+      color p D aux x = color p D aux y := by
+    obtain ⟨b,a⟩ := join_inj (h := base x) (h' := base y) (l := aux x) (l' := aux y) (Fin.ext eq)
+    have raw := (encodedColor_eq_iff (D := D) hp (rank := id) (fun _ _ h => h)
+      (fun _ => fun i : Fin 0 => Fin.elim0 i) x y).mp b
+    have tags := congrArg Prod.fst raw
+    have norm := congrArg (fun t => t.2.1) raw
+    exact Prod.ext tags (Prod.ext norm a)
+  suffices ∃ f : Nat → Fin (budget p D 0 * r), ValidOn N f by
+    rw [show budget p D 0 = 8^D * (1+D*(p-1)^2) from Nat.mul_one _] at this
+    exact this
+  refine ⟨paint,?_⟩
+  intro a s pos last
+  apply three_of_reflects (raw := color p D aux) reflect
+  intro two
+  obtain ⟨outer,inner,_⟩ := two_colors_force_mirror aux odd (by omega : a<a+s)
+    (by omega : a+(a+2*s)=a+s+(a+s)) (by omega : a+s+(a+3*s)=a+2*s+(a+2*s))
+    (Nat.lt_of_lt_of_le last size) two
+  apply free a s pos last _ (congrArg (fun t => t.2.2) outer) (congrArg (fun t => t.2.2) inner)
+  intro j hj
+  have h := MirrorDigitTransfer.mirror_digits_lift odd j (by omega : a≤a+s)
+    (by omega : a+(a+2*s)=a+s+(a+s)) (by omega : a+s+(a+3*s)=a+2*s+(a+2*s))
+    (fun i hi => congrFun (congrArg Prod.fst outer) ⟨i,by omega⟩)
+    (fun i hi => congrFun (congrArg Prod.fst inner) ⟨i,by omega⟩)
+  omega
+
+/-- An arbitrary auxiliary palette can be paired with the digit guard and
+    square energy. The palette size need not be a power of the radix. -/
+theorem of_mirror_free {p D N r : Nat} (odd : p%2=1) (size : N≤p^D)
+    (aux : Nat → Fin r)
+    (free : ∀ a s, 0<s → a+3*s<N → aux a = aux (a+3*s) → aux (a+s) ≠ aux (a+2*s)) :
+    ∃ paint : Nat → Fin (8^D * (1+D*(p-1)^2) * r), ValidOn N paint :=
+  of_affine_mirror_free odd size aux (fun a s hs hN _ => free a s hs hN)
 
 /-- A supplied separating table over a p-symbol field gives the specified
     coloring into Fin (budget p D R) for every N up to p^D. -/

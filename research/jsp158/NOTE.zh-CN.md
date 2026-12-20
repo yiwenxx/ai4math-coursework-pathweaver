@@ -1,5 +1,9 @@
 # 常数标签进位控制与四项等差数列染色的定量细化
 
+[整数格薄球壳上界及分组阈值](THIN-SHELL.zh-CN.md)已在本地 Lean 中无条件验证，给出 $\log h(N)=O((\log N)^{3/4}(\log\log N)^{1/4})$。另见[分块选择证明](GAMMA.zh-CN.md)和[多尺度取余构造](MULTISCALE.zh-CN.md)。精细增长阶仍有差距。
+
+[2026-12-19 补记 · 显式误差、极限存在性与受限模型下界](EXPONENT.zh-CN.md)（此前的有限不等式与受限模型下界）。
+
 **研究稿 v0.1.0 · 2026-11-02 · PathWeaver contributors**
 
 *Constant-label carry control and a candidate quantitative refinement for four-term arithmetic-progression colorings*
